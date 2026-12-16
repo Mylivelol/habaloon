@@ -5,6 +5,7 @@ import { MONTHS, fmtDateTime } from '@/lib/dates';
 import PeriodPicker from './PeriodPicker';
 import Modal from './Modal';
 import QuoteForm from './QuoteForm';
+import { FOLLOWUP_RECIPIENTS, followupMailUrl } from '@/lib/followup';
 import { useToast } from './Toast';
 
 export default function QuotesList({ team, businesses, onChanged, refreshKey }) {
@@ -15,6 +16,7 @@ export default function QuotesList({ team, businesses, onChanged, refreshKey }) 
   const [period, setPeriod] = useState({ year: '', month: '' });
   const [by, setBy] = useState('');
   const [editing, setEditing] = useState(null);
+  const [followup, setFollowup] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -70,6 +72,7 @@ export default function QuotesList({ team, businesses, onChanged, refreshKey }) 
                   <td className="content">{r.content}</td>
                   <td className="nowrap">{fmtDateTime(r.created_at)}</td>
                   <td className="nowrap">
+                    <button className="btn small primary" onClick={() => setFollowup(r)}>המשך טיפול</button>{' '}
                     <button className="btn small" onClick={() => setEditing(r)}>עריכה</button>{' '}
                     <button className="btn small danger" onClick={() => remove(r)}>מחיקה</button>
                   </td>
@@ -80,6 +83,19 @@ export default function QuotesList({ team, businesses, onChanged, refreshKey }) 
         </div>
       )}
       {rows.length >= 500 && <p className="hint">מוצגות 500 ההצעות האחרונות – צמצמו עם הסינון.</p>}
+      {followup && (
+        <Modal title="המשך טיפול" onClose={() => setFollowup(null)}>
+          <p>שליחת ההצעה ל&quot;{followup.business.name}&quot; (סוכן: {followup.agent_name}) להמשך טיפול. יפתח מייל מוכן ב-Gmail:</p>
+          <div className="actions">
+            {FOLLOWUP_RECIPIENTS.map((p) => (
+              <a key={p.email} className="btn primary" href={followupMailUrl(followup, p)}
+                target="_blank" rel="noopener noreferrer" onClick={() => setFollowup(null)}>
+                מייל ל{p.name}
+              </a>
+            ))}
+          </div>
+        </Modal>
+      )}
       {editing && (
         <Modal title="עריכת הצעה" onClose={() => setEditing(null)}>
           <QuoteForm initial={editing} team={team} businesses={businesses}

@@ -57,3 +57,4 @@ td.content,.pre{white-space:pre-wrap;word-break:break-word}.nowrap{white-space:n
 @media print{.noprint,.btn{display:none!important}body{background:#fff}.card{border:0;padding:0;break-inside:avoid}.chat,.box{max-height:none}.wrap{max-width:none;margin:0}}
 
 a.btn{text-decoration:none;display:inline-block}a.btn.disabled{opacity:.5}details summary{cursor:pointer;font-weight:600}
+.actions{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
