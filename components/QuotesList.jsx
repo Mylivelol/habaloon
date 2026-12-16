@@ -5,7 +5,7 @@ import { MONTHS, fmtDateTime } from '@/lib/dates';
 import PeriodPicker from './PeriodPicker';
 import Modal from './Modal';
 import QuoteForm from './QuoteForm';
-import { FOLLOWUP_RECIPIENTS, followupMailUrl } from '@/lib/followup';
+import { FOLLOWUP_RECIPIENTS } from '@/lib/followup';
 import { useToast } from './Toast';
 
 export default function QuotesList({ team, businesses, onChanged, refreshKey }) {
@@ -18,6 +18,7 @@ export default function QuotesList({ team, businesses, onChanged, refreshKey }) 
   const [editing, setEditing] = useState(null);
   const [followup, setFollowup] = useState(null);
   const [viewing, setViewing] = useState(null);
+  const [sending, setSending] = useState('');
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -47,6 +48,17 @@ export default function QuotesList({ team, businesses, onChanged, refreshKey }) 
       notify('ההצעה נמחקה');
       load();
     } catch (e) { notify(e.message, 'err'); }
+  }
+
+  async function sendFollowup(r, name) {
+    setSending(name);
+    try {
+      await api(`/api/quotes/${r.id}/followup`, { method: 'POST', data: { to: name } });
+      notify(`ההצעה נשלחה ל${name} להמשך טיפול`);
+      setViewing(null);
+      setFollowup(null);
+    } catch (e) { notify(e.message, 'err'); }
+    finally { setSending(''); }
   }
 
   return (
@@ -97,10 +109,9 @@ export default function QuotesList({ team, businesses, onChanged, refreshKey }) 
           <div className="qbody">{viewing.content}</div>
           <div className="actions">
             {FOLLOWUP_RECIPIENTS.map((p) => (
-              <a key={p.email} className="btn primary" href={followupMailUrl(viewing, p)}
-                target="_blank" rel="noopener noreferrer">
-                המשך טיפול – מייל ל{p.name}
-              </a>
+              <button key={p.email} className="btn primary" disabled={Boolean(sending)} onClick={() => sendFollowup(viewing, p.name)}>
+                {sending === p.name ? 'שולח…' : `המשך טיפול – שליחה ל${p.name}`}
+              </button>
             ))}
             <button className="btn" onClick={() => { const r = viewing; setViewing(null); setEditing(r); }}>עריכה</button>
             <button className="btn danger" onClick={() => { const r = viewing; setViewing(null); remove(r); }}>מחיקה</button>
@@ -109,13 +120,12 @@ export default function QuotesList({ team, businesses, onChanged, refreshKey }) 
       )}
       {followup && (
         <Modal title="המשך טיפול" onClose={() => setFollowup(null)}>
-          <p>שליחת ההצעה ל&quot;{followup.business.name}&quot; (סוכן: {followup.agent_name}) להמשך טיפול. יפתח מייל מוכן ב-Gmail:</p>
+          <p>שליחת ההצעה ל&quot;{followup.business.name}&quot; (סוכן: {followup.agent_name}) להמשך טיפול. המייל יישלח מיד:</p>
           <div className="actions">
             {FOLLOWUP_RECIPIENTS.map((p) => (
-              <a key={p.email} className="btn primary" href={followupMailUrl(followup, p)}
-                target="_blank" rel="noopener noreferrer" onClick={() => setFollowup(null)}>
-                מייל ל{p.name}
-              </a>
+              <button key={p.email} className="btn primary" disabled={Boolean(sending)} onClick={() => sendFollowup(followup, p.name)}>
+                {sending === p.name ? 'שולח…' : `שליחה ל${p.name}`}
+              </button>
             ))}
           </div>
         </Modal>
