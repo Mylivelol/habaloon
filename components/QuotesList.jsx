@@ -17,6 +17,7 @@ export default function QuotesList({ team, businesses, onChanged, refreshKey }) 
   const [by, setBy] = useState('');
   const [editing, setEditing] = useState(null);
   const [followup, setFollowup] = useState(null);
+  const [viewing, setViewing] = useState(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -69,12 +70,14 @@ export default function QuotesList({ team, businesses, onChanged, refreshKey }) 
                   <td>{r.agent_name}</td>
                   <td>{r.quoted_by}</td>
                   <td>{MONTHS[r.month - 1]} {r.year}</td>
-                  <td className="content">{r.content}</td>
+                  <td className="preview">
+                    <div className="clamp">{r.content}</div>
+                    <button className="linkbtn" onClick={() => setViewing(r)}>פתיחת ההצעה המלאה</button>
+                  </td>
                   <td className="nowrap">{fmtDateTime(r.created_at)}</td>
                   <td className="nowrap">
                     <button className="btn small primary" onClick={() => setFollowup(r)}>המשך טיפול</button>{' '}
-                    <button className="btn small" onClick={() => setEditing(r)}>עריכה</button>{' '}
-                    <button className="btn small danger" onClick={() => remove(r)}>מחיקה</button>
+                    <button className="btn small" onClick={() => setViewing(r)}>פתיחה</button>
                   </td>
                 </tr>
               ))}
@@ -83,6 +86,27 @@ export default function QuotesList({ team, businesses, onChanged, refreshKey }) 
         </div>
       )}
       {rows.length >= 500 && <p className="hint">מוצגות 500 ההצעות האחרונות – צמצמו עם הסינון.</p>}
+      {viewing && (
+        <Modal title={viewing.business.name} onClose={() => setViewing(null)}>
+          <div className="qmeta">
+            <span><b>סוכן:</b> {viewing.agent_name}</span>
+            <span><b>נתן הצעה:</b> {viewing.quoted_by}</span>
+            <span><b>חודש:</b> {MONTHS[viewing.month - 1]} {viewing.year}</span>
+            <span><b>הוזן:</b> {fmtDateTime(viewing.created_at)}</span>
+          </div>
+          <div className="qbody">{viewing.content}</div>
+          <div className="actions">
+            {FOLLOWUP_RECIPIENTS.map((p) => (
+              <a key={p.email} className="btn primary" href={followupMailUrl(viewing, p)}
+                target="_blank" rel="noopener noreferrer">
+                המשך טיפול – מייל ל{p.name}
+              </a>
+            ))}
+            <button className="btn" onClick={() => { const r = viewing; setViewing(null); setEditing(r); }}>עריכה</button>
+            <button className="btn danger" onClick={() => { const r = viewing; setViewing(null); remove(r); }}>מחיקה</button>
+          </div>
+        </Modal>
+      )}
       {followup && (
         <Modal title="המשך טיפול" onClose={() => setFollowup(null)}>
           <p>שליחת ההצעה ל&quot;{followup.business.name}&quot; (סוכן: {followup.agent_name}) להמשך טיפול. יפתח מייל מוכן ב-Gmail:</p>
