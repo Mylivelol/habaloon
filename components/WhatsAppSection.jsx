@@ -58,10 +58,9 @@ export default function WhatsAppSection({ business, year, month, saved, onSaved 
   return (
     <section className="card">
       <div className="row between">
-        <h2>הודעות ווצאפ{business.whatsapp_group ? ` – ${business.whatsapp_group}` : ''}</h2>
+        <h2>הודעות ווצאפ</h2>
         {!editing && <button className="btn small" onClick={startEdit}>{content ? 'עריכה / החלפה' : 'הוספת הודעות'}</button>}
       </div>
-      {!business.whatsapp_group && <p className="hint">לא הוגדר שם קבוצת ווצאפ לעסק (ניתן להגדיר בלשונית "ניהול").</p>}
 
       {editing ? (
         <div className="stack">

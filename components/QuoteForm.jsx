@@ -12,12 +12,12 @@ export default function QuoteForm({ team, businesses, initial, onSaved, onCancel
   const [f, setF] = useState(() => {
     if (initial) {
       return {
-        business_name: initial.business.name, whatsapp_group: initial.business.whatsapp_group,
+        business_name: initial.business.name,
         email: initial.business.email, agent_name: initial.agent_name, content: initial.content,
         quoted_by: initial.quoted_by, year: initial.year, month: initial.month,
       };
     }
-    return { business_name: '', whatsapp_group: '', email: '', agent_name: '', content: '', quoted_by: '', ...currentPeriod() };
+    return { business_name: '', email: '', agent_name: '', content: '', quoted_by: '', ...currentPeriod() };
   });
   const [manualPeriod, setManualPeriod] = useState(edit); // בעריכה מציגים את החודש השמור; בהזנה חדשה - אוטומטי
   const [busy, setBusy] = useState(false);
@@ -35,7 +35,7 @@ export default function QuoteForm({ team, businesses, initial, onSaved, onCancel
     const match = businesses.find((b) => normKey(b.name) === normKey(name));
     setF((s) => ({
       ...s, business_name: name,
-      ...(match ? { whatsapp_group: match.whatsapp_group, email: match.email } : {}),
+      ...(match ? { email: match.email } : {}),
     }));
   }
 
@@ -71,9 +71,6 @@ export default function QuoteForm({ team, businesses, initial, onSaved, onCancel
         </label>
         <label>שם הסוכן *
           <input value={f.agent_name} onChange={(e) => set('agent_name', e.target.value)} />
-        </label>
-        <label>שם קבוצת ווצאפ של העסק
-          <input value={f.whatsapp_group} onChange={(e) => set('whatsapp_group', e.target.value)} />
         </label>
         <label>אימייל העסק
           <input type="email" dir="ltr" value={f.email} onChange={(e) => set('email', e.target.value)} />

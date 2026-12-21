@@ -14,7 +14,7 @@ export const POST = handle(async (req) => {
   const name = reqString(b.name, 'שם העסק').replace(/\s+/g, ' ');
   const row = check(
     await db().from('businesses')
-      .insert({ name, name_key: nameKey(name), whatsapp_group: str(b.whatsapp_group), email: optEmail(b.email) })
+      .insert({ name, name_key: nameKey(name), email: optEmail(b.email) })
       .select().single()
   );
   return ok(row, 201);

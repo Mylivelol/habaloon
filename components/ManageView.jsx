@@ -109,7 +109,7 @@ function SettingsManager() {
 
 function AddBusiness({ reload }) {
   const notify = useToast();
-  const [f, setF] = useState({ name: '', whatsapp_group: '', email: '' });
+  const [f, setF] = useState({ name: '', email: '' });
   const [busy, setBusy] = useState(false);
   async function add(e) {
     e.preventDefault();
@@ -117,7 +117,7 @@ function AddBusiness({ reload }) {
     setBusy(true);
     try {
       await api('/api/businesses', { method: 'POST', data: f });
-      setF({ name: '', whatsapp_group: '', email: '' });
+      setF({ name: '', email: '' });
       notify('העסק נוסף לרשימה');
       reload();
     } catch (ex) {
@@ -128,7 +128,6 @@ function AddBusiness({ reload }) {
     <form className="form" onSubmit={add} noValidate>
       <div className="grid3">
         <label>שם העסק *<input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
-        <label>שם קבוצת ווצאפ<input value={f.whatsapp_group} onChange={(e) => setF({ ...f, whatsapp_group: e.target.value })} /></label>
         <label>אימייל העסק<input dir="ltr" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
       </div>
       <div className="row end"><button className="btn primary" disabled={busy}>＋ הוספת עסק לרשימה</button></div>
@@ -138,8 +137,8 @@ function AddBusiness({ reload }) {
 
 function BusinessRow({ b, reload }) {
   const notify = useToast();
-  const [f, setF] = useState({ name: b.name, whatsapp_group: b.whatsapp_group, email: b.email });
-  const dirty = f.name !== b.name || f.whatsapp_group !== b.whatsapp_group || f.email !== b.email;
+  const [f, setF] = useState({ name: b.name, email: b.email });
+  const dirty = f.name !== b.name || f.email !== b.email;
   async function save() {
     try { await api(`/api/businesses/${b.id}`, { method: 'PATCH', data: f }); notify('פרטי העסק עודכנו'); reload(); }
     catch (ex) { notify(ex.message, 'err'); }
@@ -152,7 +151,6 @@ function BusinessRow({ b, reload }) {
   return (
     <tr>
       <td><input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></td>
-      <td><input value={f.whatsapp_group} onChange={(e) => setF({ ...f, whatsapp_group: e.target.value })} /></td>
       <td><input dir="ltr" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></td>
       <td><button className="btn small primary" disabled={!dirty} onClick={save}>שמירה</button>{' '}<button className="btn small danger" onClick={remove}>מחיקה</button></td>
     </tr>
@@ -167,15 +165,15 @@ export default function ManageView({ team, businesses, reloadTeam, reloadBusines
       <SettingsManager />
       <TeamManager team={team} reload={reloadTeam} />
       <section className="card">
-        <h2>רשימת עסקים – קבוצת ווצאפ ואימייל</h2>
-        <p className="hint">עסק שמוגדר כאן מופיע בבחירה בטופס ההצעה, וקבוצת הווצאפ והאימייל שלו מתמלאים אוטומטית.</p>
+        <h2>רשימת עסקים</h2>
+        <p className="hint">עסק שמוגדר כאן מופיע בבחירה בטופס ההצעה, והאימייל שלו מתמלא אוטומטית.</p>
         <AddBusiness reload={reloadBusinesses} />
         <h3 style={{ marginTop: '1rem' }}>עסקים קיימים ({businesses.length})</h3>
         <input placeholder="חיפוש עסק…" value={q} onChange={(e) => setQ(e.target.value)} />
         {shown.length === 0 ? <p className="empty">אין עסקים ברשימה עדיין. הוסיפו עסק בטופס למעלה.</p> : (
           <div className="tablewrap">
             <table>
-              <thead><tr><th>שם העסק</th><th>קבוצת ווצאפ</th><th>אימייל</th><th /></tr></thead>
+              <thead><tr><th>שם העסק</th><th>אימייל</th><th /></tr></thead>
               <tbody>{shown.map((b) => <BusinessRow key={b.id + b.updated_at} b={b} reload={reloadBusinesses} />)}</tbody>
             </table>
           </div>

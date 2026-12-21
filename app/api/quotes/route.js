@@ -8,7 +8,6 @@ export function parseQuote(b) {
   return {
     business: {
       name: reqString(b.business_name, 'שם הלקוח (העסק)'),
-      whatsapp_group: str(b.whatsapp_group),
       email: optEmail(b.email),
     },
     agent_name: reqString(b.agent_name, 'שם הסוכן'),

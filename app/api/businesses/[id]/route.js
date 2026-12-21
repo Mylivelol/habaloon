@@ -7,7 +7,6 @@ export const PATCH = handle(async (req, { params }) => {
   const name = reqString(b.name, 'שם העסק').replace(/\s+/g, ' ');
   const patch = {
     name, name_key: nameKey(name),
-    whatsapp_group: str(b.whatsapp_group),
     email: optEmail(b.email),
     updated_at: new Date().toISOString(),
   };
