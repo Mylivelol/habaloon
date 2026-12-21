@@ -144,12 +144,17 @@ function BusinessRow({ b, reload }) {
     try { await api(`/api/businesses/${b.id}`, { method: 'PATCH', data: f }); notify('פרטי העסק עודכנו'); reload(); }
     catch (ex) { notify(ex.message, 'err'); }
   }
+  async function remove() {
+    if (!window.confirm(`למחוק לגמרי את העסק "${b.name}"?\nכל ההצעות, הודעות הווצאפ והמיילים של העסק יימחקו איתו.\nלא ניתן לבטל את הפעולה.`)) return;
+    try { await api(`/api/businesses/${b.id}`, { method: 'DELETE' }); notify('העסק נמחק'); reload(); }
+    catch (ex) { notify(ex.message, 'err'); }
+  }
   return (
     <tr>
       <td><input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></td>
       <td><input value={f.whatsapp_group} onChange={(e) => setF({ ...f, whatsapp_group: e.target.value })} /></td>
       <td><input dir="ltr" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></td>
-      <td><button className="btn small primary" disabled={!dirty} onClick={save}>שמירה</button></td>
+      <td><button className="btn small primary" disabled={!dirty} onClick={save}>שמירה</button>{' '}<button className="btn small danger" onClick={remove}>מחיקה</button></td>
     </tr>
   );
 }

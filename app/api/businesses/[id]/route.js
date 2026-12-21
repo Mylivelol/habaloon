@@ -14,3 +14,8 @@ export const PATCH = handle(async (req, { params }) => {
   const row = check(await db().from('businesses').update(patch).eq('id', params.id).select().single());
   return ok(row);
 });
+
+export const DELETE = handle(async (req, { params }) => {
+  check(await db().from('businesses').delete().eq('id', params.id));
+  return ok({ ok: true });
+});
