@@ -59,7 +59,7 @@ export default function ReportView({ businesses }) {
           <section className="card report-head">
             <h1>{biz.name} – {MONTHS[period.month - 1]} {period.year}</h1>
             <div className="meta2">
-              <span>אימייל: <b dir="ltr">{biz.email || '—'}</b></span>
+              <span>אימיילים: <b dir="ltr">{biz.email || '—'}</b></span>
             </div>
           </section>
 

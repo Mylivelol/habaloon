@@ -128,7 +128,7 @@ function AddBusiness({ reload }) {
     <form className="form" onSubmit={add} noValidate>
       <div className="grid3">
         <label>שם העסק *<input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></label>
-        <label>אימייל העסק<input dir="ltr" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
+        <label>אימייל העסק (אפשר כמה, מופרדים בפסיק)<input dir="ltr" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
       </div>
       <div className="row end"><button className="btn primary" disabled={busy}>＋ הוספת עסק לרשימה</button></div>
     </form>
@@ -151,7 +151,7 @@ function BusinessRow({ b, reload }) {
   return (
     <tr>
       <td><input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></td>
-      <td><input dir="ltr" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></td>
+      <td><input dir="ltr" placeholder="כמה כתובות – מופרדות בפסיק" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></td>
       <td><button className="btn small primary" disabled={!dirty} onClick={save}>שמירה</button>{' '}<button className="btn small danger" onClick={remove}>מחיקה</button></td>
     </tr>
   );
@@ -173,7 +173,7 @@ export default function ManageView({ team, businesses, reloadTeam, reloadBusines
         {shown.length === 0 ? <p className="empty">אין עסקים ברשימה עדיין. הוסיפו עסק בטופס למעלה.</p> : (
           <div className="tablewrap">
             <table>
-              <thead><tr><th>שם העסק</th><th>אימייל</th><th /></tr></thead>
+              <thead><tr><th>שם העסק</th><th>אימיילים (אפשר כמה, מופרדים בפסיק)</th><th /></tr></thead>
               <tbody>{shown.map((b) => <BusinessRow key={b.id + b.updated_at} b={b} reload={reloadBusinesses} />)}</tbody>
             </table>
           </div>

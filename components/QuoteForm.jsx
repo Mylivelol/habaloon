@@ -73,7 +73,7 @@ export default function QuoteForm({ team, businesses, initial, onSaved, onCancel
           <input value={f.agent_name} onChange={(e) => set('agent_name', e.target.value)} />
         </label>
         <label>אימייל העסק
-          <input type="email" dir="ltr" value={f.email} onChange={(e) => set('email', e.target.value)} />
+          <input dir="ltr" placeholder="אפשר כמה, מופרדים בפסיק" value={f.email} onChange={(e) => set('email', e.target.value)} />
         </label>
         <label>מי נתן הצעת מחיר *
           <select value={f.quoted_by} onChange={(e) => set('quoted_by', e.target.value)}>
